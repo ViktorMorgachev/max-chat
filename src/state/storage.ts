@@ -27,7 +27,6 @@ export function loadChats(idInstance: string): ChatsState {
     activeId: null,
     chats: saved.chats.map((chat) => ({
       ...chat,
-      // Отправка, прерванная перезагрузкой, уже не завершится.
       messages: chat.messages.map((m) => (m.status === 'pending' ? { ...m, status: 'failed' as const } : m)),
     })),
   };
@@ -37,7 +36,7 @@ export function saveChats(idInstance: string, state: ChatsState) {
   try {
     localStorage.setItem(chatsKey(idInstance), JSON.stringify(state));
   } catch {
-    // Хранилище заполнено или запрещено: чат продолжит работать без истории.
+    // нет места или хранилище запрещено
   }
 }
 

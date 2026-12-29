@@ -63,8 +63,7 @@ function applyEvent(state: ChatsState, event: ChatEvent): ChatsState {
       name: chatName ?? chat.name,
       phone: chat.phone ?? phone,
       unread: chat.unread + (unread ? 1 : 0),
-      // Порядок получения, а не время: очередь GREEN-API — FIFO, а её метки округлены
-      // до секунд, и сортировка ставила быстрый ответ выше самого вопроса.
+      // Не сортируем по времени: метки GREEN-API округлены до секунд, ответ вставал выше вопроса.
       messages: known
         ? chat.messages
         : [...chat.messages, message.outgoing ? { ...message, status: 'sent' as const } : message],

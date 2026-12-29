@@ -31,7 +31,6 @@ type HttpMethod = 'GET' | 'POST' | 'DELETE';
 interface RequestOptions {
   method?: HttpMethod;
   body?: unknown;
-  /** Часть пути после токена, например `/123` или `?receiveTimeout=5`. */
   suffix?: string;
   signal?: AbortSignal;
 }
@@ -43,7 +42,7 @@ async function readErrorMessage(response: Response): Promise<string> {
     const data = (await response.json()) as { message?: unknown };
     if (typeof data.message === 'string') return data.message;
   } catch {
-    // Тело ошибки не всегда приходит в JSON.
+    // тело не в JSON
   }
   return `Ошибка GREEN-API (HTTP ${response.status})`;
 }

@@ -34,9 +34,7 @@ export function Messenger({ credentials, onLogout }: Props) {
           setSettingsWarning('В настройках инстанса выключены уведомления о входящих сообщениях. Включите их, чтобы видеть ответы.');
         }
       })
-      .catch(() => {
-        // Проверка вспомогательная: о проблемах со связью сообщит опрос уведомлений.
-      });
+      .catch(() => undefined);
     return () => {
       ignore = true;
     };

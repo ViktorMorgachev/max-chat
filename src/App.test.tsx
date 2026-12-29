@@ -3,7 +3,6 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { App } from './App';
 
-/** Поддельный GREEN-API: очередь уведомлений и журнал запросов. */
 function fakeGreenApi({ state = 'authorized', accountExists = true } = {}) {
   const queue: { receiptId: number; body: unknown }[] = [];
   const calls: { action: string; body: unknown }[] = [];

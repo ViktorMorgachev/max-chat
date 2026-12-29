@@ -10,11 +10,7 @@ const wait = (ms: number, signal: AbortSignal) =>
     signal.addEventListener('abort', () => (clearTimeout(timer), resolve()), { once: true });
   });
 
-/**
- * Забирает уведомления по одному: receiveNotification → обработка → deleteNotification.
- * Уведомление удаляется только после обработки, поэтому при обрыве связи не теряется.
- * Возвращает текст ошибки, если связь пропала.
- */
+// Уведомление удаляем только после обработки: при обрыве связи оно останется в очереди.
 export function useNotifications(api: GreenApi, onEvent: (event: ChatEvent) => void): string | null {
   const [error, setError] = useState<string | null>(null);
 

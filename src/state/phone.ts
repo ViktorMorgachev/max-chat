@@ -1,4 +1,3 @@
-/** Приводит номер к виду «код страны + номер», только цифры. null, если номер неполный. */
 export function normalizePhone(input: string): string | null {
   const digits = input.replace(/\D/g, '');
   // В России номер часто пишут через 8. Если есть «+», код страны уже указан.
