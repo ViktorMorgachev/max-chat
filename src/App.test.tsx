@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { App } from './App';
 
-function fakeGreenApi({ state = 'authorized', accountExists = true } = {}) {
+function fakeGreenApi({ state = 'authorized', accountExists = true, timeouts = 0 } = {}) {
   const queue: { receiptId: number; body: unknown }[] = [];
   const calls: { action: string; body: unknown }[] = [];
   const json = (data: unknown) => new Response(JSON.stringify(data));
@@ -22,6 +22,7 @@ function fakeGreenApi({ state = 'authorized', accountExists = true } = {}) {
         return json({ idMessage: 'out-1' });
       case 'receiveNotification':
         await new Promise((resolve) => setTimeout(resolve, 10));
+        if (timeouts-- > 0) return new Response('', { status: 408 });
         return json(queue[0] ?? null);
       case 'deleteNotification':
         queue.splice(queue.findIndex((n) => `/${n.receiptId}` === suffix), 1);
@@ -90,4 +91,13 @@ test('номер без MAX показывает ошибку', async () => {
   await user.type(await screen.findByLabelText('Номер телефона получателя'), '89991234567');
   await user.click(screen.getByRole('button', { name: 'Создать' }));
   expect((await screen.findByRole('alert')).textContent).toContain('нет аккаунта MAX');
+});
+
+test('таймаут 408 не показывается как ошибка, опрос продолжается', async () => {
+  const api = fakeGreenApi({ timeouts: 1 });
+  await login();
+  await waitFor(() => expect(api.calls.filter((c) => c.action === 'receiveNotification').length).toBeGreaterThan(2), {
+    timeout: 3000,
+  });
+  expect(screen.queryByRole('status')).toBeNull();
 });

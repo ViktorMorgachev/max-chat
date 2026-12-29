@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import type { GreenApi } from '../api/greenApi';
+import { GreenApiError, type GreenApi } from '../api/greenApi';
 import { toChatEvent, type ChatEvent } from '../api/notifications';
 
+const RETRY_DELAY = 1000;
 const MAX_RETRY_DELAY = 30_000;
 
 const wait = (ms: number, signal: AbortSignal) =>
@@ -33,9 +34,14 @@ export function useNotifications(api: GreenApi, onEvent: (event: ChatEvent) => v
           setError(null);
         } catch (cause) {
           if (signal.aborted) return;
+          // 408: пока очередь пуста, сервер иногда не успевает ответить. Просто спрашиваем снова.
+          if (cause instanceof GreenApiError && cause.status === 408) {
+            await wait(RETRY_DELAY, signal);
+            continue;
+          }
           failures += 1;
           setError(cause instanceof Error ? cause.message : 'Не удалось получить сообщения');
-          await wait(Math.min(1000 * 2 ** failures, MAX_RETRY_DELAY), signal);
+          await wait(Math.min(RETRY_DELAY * 2 ** failures, MAX_RETRY_DELAY), signal);
         }
       }
     }

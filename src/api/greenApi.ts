@@ -86,7 +86,7 @@ export function createGreenApi({ idInstance, apiTokenInstance, apiUrl }: Credent
     sendMessage: (chatId: string, message: string) =>
       request<{ idMessage: string }>('sendMessage', { method: 'POST', body: { chatId, message } }),
 
-    receiveNotification: (signal: AbortSignal, timeoutSeconds = 20) =>
+    receiveNotification: (signal: AbortSignal, timeoutSeconds = 5) =>
       request<Notification | null>('receiveNotification', {
         suffix: `?receiveTimeout=${timeoutSeconds}`,
         signal,
